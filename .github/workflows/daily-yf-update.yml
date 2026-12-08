@@ -1,0 +1,27 @@
+name: Daily Yahoo Finance TW Stock Import
+
+on:
+  schedule:
+    # UTC 時間 07:30 = 台灣時間 15:30，週一到週五執行
+    - cron: '30 7 * * 1-5'
+  workflow_dispatch: # 開啟這個才能在網頁手動點按鈕測試
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/fetch_yf_tw.py
+      - name: 自動存檔推回 GitHub
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/
+          git diff --staged --quiet || (git commit -m "自動更新台股資料 $(date +'%Y-%m-%d')" && git push)
