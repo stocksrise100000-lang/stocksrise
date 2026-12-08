@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台股 10 面板模組化分析系統</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <!-- 外部套件統一於此管理，皆透過 Adapter 封裝以利抽換 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body>
+  <header>
+    <h1>台股 10 面板模組化分析系統 <span class="badge">GitHub Pages</span></h1>
+    <div class="header-actions">
+      <span id="data-meta" style="font-size:0.8rem; color:var(--muted);">資料載入中...</span>
+      <button id="btn-layout">切換單欄</button>
+      <button id="btn-refresh">重新載入資料</button>
+      <label class="upload-btn">
+        上傳 JSON
+        <input type="file" id="file-upload" accept=".json" style="display:none;" />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 獨立模組：統一參數控制中心（同頁合併對應 10 面板） -->
+    <aside class="param-sidebar" id="param-center"></aside>
+
+    <!-- 右側：10 個獨立分析面板 + 報表勾選匯出中心 -->
+    <div class="workspace">
+      <div class="panels-grid" id="panels-workspace"></div>
+      <div id="export-center"></div>
+    </div>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
