@@ -12,6 +12,7 @@ STOCK_LIST = [
     {"code": "2308", "ticker": "2308.TW", "name": "台達電", "sector": "AI硬體/零組件"},
     {"code": "2881", "ticker": "2881.TW", "name": "富邦金", "sector": "金融保險"},
     {"code": "2412", "ticker": "2412.TW", "name": "中華電", "sector": "電信民生"},
+    {"code": "0050", "ticker": "0050.TW", "name": "元大台灣50", "sector": "ETF"},
 ]
 
 LOOKBACK_DAYS = 120
