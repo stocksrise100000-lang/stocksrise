@@ -37,7 +37,8 @@ allModels.forEach((m, idx) => {
 // 4. 訂閱狀態連動
 store.subscribe((type, st, pl) => {
   if (type === 'DATA_UPDATED') {
-    document.getElementById('data-meta').textContent = `資料更新：${st.dataset.meta?.updatedAt || '已載入'}（${st.dataset.stocks.length} 檔）`;
+    document.getElementById('data-meta').textContent =
+      `資料更新：${st.dataset.meta?.updatedAt || '已載入'}（${st.dataset.stocks.length} 檔｜自動刷新中）`;
     paramCenter.render();
     registry.mountAll();
     exportMgr.render();
@@ -57,15 +58,30 @@ document.getElementById('btn-layout').onclick = (e) => {
   e.target.textContent = workspaceEl.classList.contains('single-col') ? '切換雙欄' : '切換單欄';
 };
 
-async function initLoad() {
+let lastUpdatedAt = null;
+async function initLoad(isAuto = false) {
   try {
-    store.setDataset(await fetchStockData());
+    const data = await fetchStockData();
+    // 自動刷新時，若後端資料時間沒變就不重複重繪畫面，避免打斷操作
+    if (isAuto && lastUpdatedAt && data.meta?.updatedAt === lastUpdatedAt) return;
+    lastUpdatedAt = data.meta?.updatedAt || Date.now();
+    store.setDataset(data);
   } catch (err) {
-    document.getElementById('data-meta').textContent = '載入失敗';
-    workspaceEl.innerHTML = `<div class="error-box"><strong>讀取資料失敗：</strong>${err.message}<br/>請確認透過 GitHub Pages 網址開啟且 <code>data/stocks.json</code> 存在。</div>`;
+    if (!isAuto) {
+      document.getElementById('data-meta').textContent = '載入失敗';
+      workspaceEl.innerHTML = `<div class="error-box"><strong>讀取資料失敗：</strong>${err.message}<br/>請確認透過 GitHub Pages 網址開啟且 <code>data/stocks.json</code> 存在。</div>`;
+    }
   }
 }
 
-document.getElementById('btn-refresh').onclick = initLoad;
-bindLocalUpload(document.getElementById('file-upload'), (json) => store.setDataset(json));
-initLoad();
+document.getElementById('btn-refresh').onclick = () => initLoad(false);
+bindLocalUpload(document.getElementById('file-upload'), (json) => {
+  lastUpdatedAt = 'manual';
+  store.setDataset(json);
+});
+
+// 啟動首次載入
+initLoad(false);
+
+// 每 30 分鐘（1,800,000 毫秒）自動檢查一次伺服器是否有新資料
+setInterval(() => initLoad(true), 30 * 60 * 1000);
